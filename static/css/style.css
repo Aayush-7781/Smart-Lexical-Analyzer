@@ -1,0 +1,121 @@
+/* Custom Stylesheet for Smart Lexical Analyzer & Token Management System */
+
+:root {
+    --navy-primary: #0f172a;
+    --navy-secondary: #1e293b;
+    --accent-blue: #2563eb;
+    --indigo-color: #4f46e5;
+    --teal-color: #0d9488;
+    --bg-surface: #f1f5f9;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-surface);
+    color: #1e293b;
+}
+
+.bg-navy {
+    background: linear-gradient(135deg, var(--navy-primary) 0%, var(--navy-secondary) 100%);
+}
+
+.text-navy {
+    color: var(--navy-primary);
+}
+
+.border-indigo { border-color: var(--indigo-color) !important; }
+.text-indigo { color: var(--indigo-color) !important; }
+.bg-indigo { background-color: var(--indigo-color) !important; color: #fff; }
+
+.border-teal { border-color: var(--teal-color) !important; }
+.text-teal { color: var(--teal-color) !important; }
+
+.brand-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: #ffffff;
+    font-size: 1.2rem;
+}
+
+.status-banner.status-ok {
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+}
+
+.status-banner.status-err {
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+.stat-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    border-radius: 10px;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(15, 23, 42, 0.08) !important;
+}
+
+.stat-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #64748b;
+}
+
+.stat-value {
+    font-weight: 700;
+    font-size: 1.55rem;
+    color: var(--navy-primary);
+}
+
+/* Code Editor Styling */
+.editor-wrapper {
+    background-color: #0f172a;
+    min-height: 330px;
+}
+
+.line-numbers {
+    width: 48px;
+    background-color: #1e293b;
+    color: #64748b;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    user-select: none;
+    border-right: 1px solid #334155;
+}
+
+.code-textarea {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    background-color: #0f172a !important;
+    color: #e2e8f0 !important;
+    resize: vertical;
+}
+
+.code-textarea:focus {
+    box-shadow: none !important;
+}
+
+.token-badge {
+    font-size: 0.76rem;
+    font-weight: 500;
+    padding: 0.3em 0.6em;
+    border-radius: 6px;
+}
+
+.btn-xs {
+    font-size: 0.75rem;
+    line-height: 1.4;
+}

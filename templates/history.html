@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Analysis History | Smart Lexical Analyzer{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-navy mb-1"><i class="bi bi-clock-history text-primary me-2"></i>PostgreSQL Analysis History</h3>
+        <p class="text-muted mb-0">Complete record of lexical analyses persisted in <code>lexical_analyzer_db.analysis_history</code></p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> New Lexical Analysis
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Analysis ID</th>
+                        <th>Source Code Preview</th>
+                        <th>Total Tokens</th>
+                        <th>Keywords</th>
+                        <th>Identifiers</th>
+                        <th>Lexical Errors</th>
+                        <th>Analysis Date</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if records %}
+                        {% for rec in records %}
+                        <tr>
+                            <td class="fw-bold text-primary">#{{ rec.analysis_id }}</td>
+                            <td>
+                                <code class="text-dark bg-light px-2 py-1 rounded d-inline-block text-truncate" style="max-width: 340px;">
+                                    {{ rec.code_preview }}
+                                </code>
+                            </td>
+                            <td><span class="badge bg-primary">{{ rec.total_tokens }}</span></td>
+                            <td>{{ rec.total_keywords }}</td>
+                            <td>{{ rec.total_identifiers }}</td>
+                            <td>
+                                {% if rec.total_errors > 0 %}
+                                    <span class="badge bg-danger">{{ rec.total_errors }} Errors</span>
+                                {% else %}
+                                    <span class="badge bg-success">0 Errors</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted small">{{ rec.analysis_date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            <td class="text-end">
+                                <a href="{{ url_for('view_result', analysis_id=rec.analysis_id) }}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="bi bi-eye"></i> Inspect
+                                </a>
+                                <form action="{{ url_for('delete_result', analysis_id=rec.analysis_id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete Analysis #{{ rec.analysis_id }} from PostgreSQL?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                No analysis records found in PostgreSQL. Run an analysis from the dashboard first.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

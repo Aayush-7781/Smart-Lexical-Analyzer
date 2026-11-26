@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Smart Lexical Analyzer{% endblock %}
+
+{% block content %}
+<!-- PostgreSQL Connection Status Banner -->
+<div class="row mb-3">
+    <div class="col-12">
+        {% if db_connected %}
+        <div class="status-banner status-ok d-flex flex-wrap justify-content-between align-items-center px-3 py-2 rounded-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                <span><strong>Database Active:</strong> {{ db_message }}</span>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">Auto-Persistence Enabled</span>
+        </div>
+        {% else %}
+        <div class="status-banner status-err d-flex flex-wrap justify-content-between align-items-center px-3 py-2 rounded-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle-fill text-danger fs-5"></i>
+                <span><strong>Database Notice:</strong> {{ db_message }} (Check <code>.env</code> credentials and PostgreSQL service)</span>
+            </div>
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Offline Mode</span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Dynamic Alert Container -->
+<div id="alertContainer"></div>
+
+<!-- Section 1: Statistics Summary Cards -->
+<div class="row g-3 mb-4" id="statsSection">
+    <div class="col-6 col-md-3 col-xl">
+        <div class="stat-card card h-100 border-0 shadow-sm border-start border-4 border-primary">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="stat-label">Total Tokens</span>
+                    <i class="bi bi-collection text-primary fs-5"></i>
+                </div>
+                <h3 class="stat-value mb-0 mt-1" id="statTotalTokens">0</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 col-xl">
+        <div class="stat-card card h-100 border-0 shadow-sm border-start border-4 border-indigo">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="stat-label">Keywords</span>
+                    <i class="bi bi-key text-indigo fs-5"></i>
+                </div>
+                <h3 class="stat-value mb-0 mt-1" id="statKeywords">0</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 col-xl">
+        <div class="stat-card card h-100 border-0 shadow-sm border-start border-4 border-info">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="stat-label">Identifiers</span>
+                    <i class="bi bi-tag text-info fs-5"></i>
+                </div>
+                <h3 class="stat-value mb-0 mt-1" id="statIdentifiers">0</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 col-xl">
+        <div class="stat-card card h-100 border-0 shadow-sm border-start border-4 border-success">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="stat-label">Constants</span>
+                    <i class="bi bi-123 text-success fs-5"></i>
+                </div>
+                <h3 class="stat-value mb-0 mt-1" id="statConstants">0</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 col-xl">
+        <div class="stat-card card h-100 border-0 shadow-sm border-start border-4 border-warning">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="stat-label">Operators</span>
+                    <i class="bi bi-calculator text-warning fs-5"></i>
+                </div>
+                <h3 class="stat-value mb-0 mt-1" id="statOperators">0</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 col-xl">
+        <div class="stat-card card h-100 border-0 shadow-sm border-start border-4 border-secondary">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="stat-label">Special Symbols</span>
+                    <i class="bi bi-braces text-secondary fs-5"></i>
+                </div>
+                <h3 class="stat-value mb-0 mt-1" id="statSpecialSymbols">0</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 col-xl">
+        <div class="stat-card card h-100 border-0 shadow-sm border-start border-4 border-teal">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="stat-label">Comments</span>
+                    <i class="bi bi-chat-left-text text-teal fs-5"></i>
+                </div>
+                <h3 class="stat-value mb-0 mt-1" id="statComments">0</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 col-xl">
+        <div class="stat-card card h-100 border-0 shadow-sm border-start border-4 border-danger">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="stat-label">Lexical Errors</span>
+                    <i class="bi bi-bug text-danger fs-5"></i>
+                </div>
+                <h3 class="stat-value mb-0 mt-1 text-danger" id="statErrors">0</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section 2: Source Code Input & Previous History Sidebar -->
+<div class="row g-4 mb-4">
+    <!-- Source Code Editor -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h5 class="card-title mb-0 fw-bold text-navy">
+                        <i class="bi bi-code-square text-primary me-2"></i>C-Like Source Code Editor
+                    </h5>
+                    <small class="text-muted">Enter C-like code below to scan tokens, extract symbols, and detect lexical errors</small>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <div class="dropdown">
+                        <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" id="loadSampleBtn" data-bs-toggle="dropdown">
+                            <i class="bi bi-file-earmark-code me-1"></i> Load Sample Code
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                            <li><a class="dropdown-item sample-select" href="#" data-sample="sample1.c">sample1.c &mdash; Basic Arithmetic &amp; Variables</a></li>
+                            <li><a class="dropdown-item sample-select" href="#" data-sample="sample2.c">sample2.c &mdash; Control Flow, Strings &amp; Operators</a></li>
+                            <li><a class="dropdown-item sample-select" href="#" data-sample="sample3.c">sample3.c &mdash; Lexical Error Detection Demo</a></li>
+                        </ul>
+                    </div>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="clearCodeBtn">
+                        <i class="bi bi-eraser me-1"></i> Clear Code
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm px-3 fw-semibold" id="analyzeCodeBtn">
+                        <i class="bi bi-play-fill me-1"></i> Analyze Code
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="editor-wrapper d-flex">
+                    <div class="line-numbers text-end pe-2 py-3 select-none" id="lineNumbers">1</div>
+                    <textarea id="sourceCodeInput" class="form-control code-textarea border-0 rounded-0 p-3" rows="14" spellcheck="false" placeholder="// Paste or write your C-like source code here...&#10;int main() {&#10;    int count = 10;&#10;    float rate = 4.5;&#10;    if (count >= 5) {&#10;        count++;&#10;    }&#10;    return 0;&#10;}">{{ samples.get('sample1.c', '') }}</textarea>
+                </div>
+            </div>
+            <div class="card-footer bg-light d-flex justify-content-between align-items-center small text-muted">
+                <span id="editorCursorInfo">Lines: 1 | Characters: 0</span>
+                <span id="lastSavedBadge" class="fw-medium text-primary"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Previous Analysis History Panel -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0 fw-bold text-navy">
+                    <i class="bi bi-database text-primary me-2"></i>Previous Analysis History
+                </h5>
+                <a href="{{ url_for('history') }}" class="btn btn-sm btn-link text-decoration-none">View All &rarr;</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" style="max-height: 365px;">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th>ID</th>
+                                <th>Tokens</th>
+                                <th>Errors</th>
+                                <th>Timestamp</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentHistoryBody">
+                            {% if recent_history %}
+                                {% for item in recent_history %}
+                                <tr>
+                                    <td class="fw-bold text-primary">#{{ item.analysis_id }}</td>
+                                    <td><span class="badge bg-primary-subtle text-primary">{{ item.total_tokens }}</span></td>
+                                    <td>
+                                        {% if item.total_errors > 0 %}
+                                            <span class="badge bg-danger-subtle text-danger">{{ item.total_errors }}</span>
+                                        {% else %}
+                                            <span class="badge bg-success-subtle text-success">0</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-muted">{{ item.analysis_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <a href="{{ url_for('view_result', analysis_id=item.analysis_id) }}" class="btn btn-xs btn-outline-primary py-0 px-2">
+                                            View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">
+                                        No analyses recorded yet. Run an analysis to store records in PostgreSQL.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-light small text-muted">
+                <i class="bi bi-shield-check text-success me-1"></i> Stored in <code>analysis_history</code> table
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section 3: Lexical Error Detection Section -->
+<div class="row mb-4" id="errorSection">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0 fw-bold text-navy">
+                    <i class="bi bi-exclamation-octagon text-danger me-2"></i>Lexical Error Detection
+                </h5>
+                <span class="badge bg-secondary" id="errorCountBadge">0 Errors</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 100px;">Error #</th>
+                                <th>Error Description</th>
+                                <th style="width: 130px;">Line Number</th>
+                                <th style="width: 140px;">Column Number</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lexicalErrorsBody">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">
+                                    Click <strong>Analyze Code</strong> to inspect source code for lexical errors.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section 4: Token Table & Symbol Table Tabs/Columns -->
+<div class="row g-4">
+    <!-- Token Analysis Results -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h5 class="card-title mb-0 fw-bold text-navy">
+                    <i class="bi bi-list-columns-reverse text-primary me-2"></i>Token Analysis Results
+                </h5>
+                <div class="d-flex align-items-center gap-2">
+                    <input type="text" id="tokenFilterInput" class="form-control form-control-sm" placeholder="Filter lexeme or type..." style="width: 200px;">
+                    <span class="badge bg-primary" id="tokenCountBadge">0 Tokens</span>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" style="max-height: 460px;">
+                    <table class="table table-hover table-sm align-middle mb-0">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th style="width: 85px;">Token #</th>
+                                <th>Lexeme</th>
+                                <th>Token Type</th>
+                                <th style="width: 80px;">Line</th>
+                                <th style="width: 85px;">Column</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tokenTableBody">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    No tokens generated yet. Click <strong>Analyze Code</strong> above.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Symbol Table -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0 fw-bold text-navy">
+                    <i class="bi bi-table text-indigo me-2"></i>Symbol Table
+                </h5>
+                <span class="badge bg-indigo" id="symbolCountBadge">0 Symbols</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" style="max-height: 460px;">
+                    <table class="table table-hover table-sm align-middle mb-0">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th style="width: 65px;">ID</th>
+                                <th>Identifier</th>
+                                <th>Inferred Type</th>
+                                <th>First Line</th>
+                                <th>Count</th>
+                                <th>Scope</th>
+                            </tr>
+                        </thead>
+                        <tbody id="symbolTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    Unique identifiers and inferred attributes will appear here.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

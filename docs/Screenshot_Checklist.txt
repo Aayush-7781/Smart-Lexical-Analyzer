@@ -1,0 +1,13 @@
+SCREENSHOT CAPTURE CHECKLIST (Smart Lexical Analyzer - 5CS221PC)
+==================================================================
+After running `python app.py` and opening http://127.0.0.1:5000:
+
+[ ] 01_dashboard.png        - Full dashboard showing green PostgreSQL status banner & 8 KPI cards.
+[ ] 02_source_input.png     - Load sample2.c in the line-numbered code editor.
+[ ] 03_execution_alert.png  - Click Analyze Code and capture the green PostgreSQL save confirmation.
+[ ] 04_token_table.png      - Capture Token Analysis Results table with type badges, line, and col.
+[ ] 05_symbol_table.png     - Capture Symbol Table with inferred types, first line, counts, and scope.
+[ ] 06_lexical_errors.png   - Load sample3.c, click Analyze Code, capture red Lexical Error table.
+[ ] 07_statistics.png       - Capture the 8 updated KPI statistic cards at the top of the dashboard.
+[ ] 08_history.png          - Visit /history and /result/1 to show saved PostgreSQL retrieval.
+[ ] 09_postgresql_db.png    - Run `SELECT * FROM analysis_history;` in psql / pgAdmin 4.
